@@ -1,0 +1,5 @@
+# Runtime: Python 3.15
+Flask
+Flask-Migrate
+Flask-SQLAlchemy
+psycopg2-binary

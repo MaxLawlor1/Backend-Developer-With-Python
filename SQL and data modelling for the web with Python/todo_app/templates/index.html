@@ -1,0 +1,129 @@
+<html>
+  <head>
+    <title>To Do List</title>
+    <style>
+      .hidden{
+        display: none;
+      }
+      .lists-wrapper, .todos-wrapper {
+        display: inline-block;
+        vertical-align: top;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        width: 400px;
+      }
+      li {
+        clear: both;
+      }
+      li button {
+        border: none;
+        outline: none;
+        background: none;
+        color: red;
+        float: right;
+        cursor: pointer;
+        font-size: 14px
+      }
+    </style>
+  </head>
+  <body>
+    <div class="lists-wrapper">
+      <h4>All Lists</h4>
+      <ul id="lists">
+        {% for list in all_lists %}
+        <li>
+          <a href="/lists/{{ list.id }}">{{ list.name }}</a>
+          <button class="delete-list" data-id="{{ list.id }}">&cross;</button>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="todos-wrapper">
+      <h2>{{ current_list.name }}</h2>
+      <ul id="todos">
+        {% for todo in todos %}
+        <li>
+          <input class="check-completed" data-id="{{ todo.id }}" type="checkbox" {% if todo.completed %}checked{% endif %}/> {{ todo.description }}
+          <button class="delete-todo" data-id="{{ todo.id }}">&cross;</button>
+        </li>
+        {% endfor %}
+      </ul>
+        <div id="error" class="hidden">Could not add item to list</div>
+      <form id='form'>
+        <input type="text" id='description' name="description" />
+        <input type="submit" value="Add to list" />
+      </form>
+    </div>
+    
+      <script>
+      const checkboxes = document.querySelectorAll('.check-completed');
+      for (let i=0; i<checkboxes.length; i++) {
+        const checkbox = checkboxes[i];
+        checkbox.onchange = function(e) {
+          console.log('event', e);
+          const todoId = e.target.dataset['id'];
+          const newCompleted = e.target.checked;
+          fetch('/todos/' + todoId + '/update', {
+            method: 'POST',
+            body: JSON.stringify({'completed': newCompleted}),
+            headers: {'Content-Type': 'application/json'}
+          })
+        }
+      }
+
+      const deleteButtons = document.querySelectorAll('.delete-todo');
+      for  (let i=0; i<deleteButtons.length; i++) {
+        const button = deleteButtons[i];
+        button.onclick = async function(e) {
+          const todoId = e.target.dataset['id'];
+          await fetch('/todos/' + todoId + '/delete', {
+            method: 'DELETE'
+          })
+          button.closest('li').remove();
+        }
+      }
+
+      const deleteListButtons = document.querySelectorAll('.delete-list');
+      for  (let i=0; i<deleteButtons.length; i++) {
+        const button = deleteButtons[i];
+        button.onclick = function(e) {
+          const listId = e.target.dataset['id'];
+          fetch('/lists/' + listId + '/delete', {
+            method: 'DELETE'
+          })
+        }
+      }
+      
+      document.getElementById('form').onsubmit = function(e) {
+        e.preventDefault();
+        fetch('/todos/create', {
+          method: 'POST',
+          body: JSON.stringify({
+            'description': document.getElementById('description').value,
+            'list_id': {{ current_list.id }}
+          }),
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(function(response) {
+          return response.json()
+        })
+        .then(function(jsonResponse) {
+          console.log(jsonResponse)
+          const listItem = document.createElement('LI'); 
+          listItem.innerHTML = jsonResponse['description'];
+          document.getElementById('todos').appendChild(listItem);
+          document.getElementById('error').className = 'hidden';
+        })
+        .catch(function() {
+          document.getElementById('error').className = '';
+        })
+        window.location.reload();
+      }
+    </script>
+  </body>
+</html>
