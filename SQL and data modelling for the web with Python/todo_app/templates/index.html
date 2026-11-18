@@ -40,6 +40,10 @@
         </li>
         {% endfor %}
       </ul>
+      <form id='list_form'>
+        <input type="text" id='name' name="name" placeholder="Start a new list"/>
+        <input type="submit" value="Create" />
+      </form>
     </div>
     <div class="todos-wrapper">
       <h2>{{ current_list.name }}</h2>
@@ -52,9 +56,9 @@
         {% endfor %}
       </ul>
         <div id="error" class="hidden">Could not add item to list</div>
-      <form id='form'>
-        <input type="text" id='description' name="description" />
-        <input type="submit" value="Add to list" />
+      <form id='todo_form'>
+        <input type="text" id='description' name="description" placeholder="Add a new To Do"/>
+        <input type="submit" value="Add" />
       </form>
     </div>
     
@@ -87,17 +91,18 @@
       }
 
       const deleteListButtons = document.querySelectorAll('.delete-list');
-      for  (let i=0; i<deleteButtons.length; i++) {
-        const button = deleteButtons[i];
-        button.onclick = function(e) {
+      for  (let i=0; i<deleteListButtons.length; i++) {
+        const listButton = deleteListButtons[i];
+        listButton.onclick = async function(e) {
           const listId = e.target.dataset['id'];
-          fetch('/lists/' + listId + '/delete', {
+          await fetch('/lists/' + listId + '/delete', {
             method: 'DELETE'
           })
+          button.closest('li').remove()
         }
       }
       
-      document.getElementById('form').onsubmit = function(e) {
+      document.getElementById('todo_form').onsubmit = function(e) {
         e.preventDefault();
         fetch('/todos/create', {
           method: 'POST',
@@ -122,7 +127,32 @@
         .catch(function() {
           document.getElementById('error').className = '';
         })
-        window.location.reload();
+      }
+
+      document.getElementById('list_form').onsubmit = function(e) {
+        e.preventDefault();
+        fetch('/lists/create', {
+          method: 'POST',
+          body: JSON.stringify({
+            'name': document.getElementById('name').value
+          }),
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(function(response) {
+          return response.json()
+        })
+        .then(function(jsonResponse) {
+          console.log(jsonResponse)
+          const newList = document.createElement('LI'); 
+          newList.innerHTML = jsonResponse['name'];
+          document.getElementById('lists').appendChild(newList);
+          document.getElementById('error').className = 'hidden';
+        })
+        .catch(function() {
+          document.getElementById('error').className = '';
+        })
       }
     </script>
   </body>

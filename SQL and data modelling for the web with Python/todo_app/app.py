@@ -111,6 +111,27 @@ def delete_list(list_id):
         db.session.close()
     return jsonify({'success': True})
 
+@app.route('/lists/create', methods=['POST'])
+def create_list():
+    err = False
+    try:
+        name = request.get_json()['name']
+        list = TodoList()
+        list.name = name
+        db.session.add(list)
+        db.session.commit()
+    except:
+        err = not(err)
+        db.session.rollback()
+    finally:
+        db.session.close()
+    if not err:
+        return jsonify({
+            'name': name
+        })
+    else:
+        abort(502)
+
 
 if __name__ == '__main__':
     app.debug = True
