@@ -1,9 +1,10 @@
 #----------------------------------------------------------------------------#
 # Imports
 # pip install -r requirements.txt
-# pip install "Flask-Migrate==3.1.0" "alembic==1.7.7"
 # createdb fyyur -U postgres
-# flask
+# flask db upgrade
+# python seed_db.py
+# python app.py
 #----------------------------------------------------------------------------#
 
 import json
@@ -18,197 +19,20 @@ from flask_wtf import Form
 from forms import *
 from flask_migrate import Migrate
 from datetime import datetime
+
+from models import Venue, Artist, Show, db
 #----------------------------------------------------------------------------#
 # App Config.
 #----------------------------------------------------------------------------#
 
 app = Flask(__name__)
-moment = Moment(app)
 app.config.from_object('config')
-db = SQLAlchemy(app)
-
 # DONE: connect to a local postgresql database
 app.config["SQLALCHEMY_DATABASE_URI"] = 'postgresql://postgres:postgres@localhost:5432/fyyur'
-
-
-#----------------------------------------------------------------------------#
-# Models.
-#----------------------------------------------------------------------------#
-
-
-class Venue(db.Model):
-    __tablename__ = 'Venue'
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
-    genres = db.Column(db.ARRAY(db.String))
-    address = db.Column(db.String(120))
-    city = db.Column(db.String(120))
-    state = db.Column(db.String(120))
-    phone = db.Column(db.String(120))
-    website = db.Column(db.String(120))
-    image_link = db.Column(db.String(500))
-    seeking_talent = db.Column(db.Boolean)
-    seeking_description = db.Column(db.String(500))
-    facebook_link = db.Column(db.String(120))
-    
-    # DONE: implement any missing fields, as a database migration using Flask-Migrate
-    shows = db.relationship('Show', back_populates='venue', lazy=True)
-
-class Artist(db.Model):
-    __tablename__ = 'Artist'
-
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
-    genres = db.Column(db.ARRAY(db.String))
-    city = db.Column(db.String(120))
-    state = db.Column(db.String(120))
-    phone = db.Column(db.String(120))
-    website = db.Column(db.String(120))
-    facebook_link = db.Column(db.String(120))
-    seeking_venue = db.Column(db.Boolean)
-    seeking_description = db.Column(db.String(500))
-    image_link = db.Column(db.String(500))
-
-    # DONE: implement any missing fields, as a database migration using Flask-Migrate
-    shows = db.relationship('Show', back_populates='artist', lazy=True)
-    
-
-
-# DONE Implement Show and Artist models, and complete all model relationships and properties, as a database migration.
-class Show(db.Model):
-    __tablename__ = 'Show'
-    
-    id = db.Column(db.Integer, primary_key=True)
-    venue_id = db.Column(db.Integer, db.ForeignKey('Venue.id'), nullable=False)
-    artist_id = db.Column(db.Integer, db.ForeignKey('Artist.id'), nullable=False)
-    venue = db.relationship('Venue', back_populates='shows')
-    artist = db.relationship('Artist', back_populates='shows')
-    start_time = db.Column(db.DateTime)
-
-# Prep migration
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db.init_app(app)
+moment = Moment(app)
 migrate = Migrate(app, db)
-migrate.init_app(app, db)
-    
-with app.app_context():
-    db.create_all()
-   
-
-# Populate database
-venues_to_add = [
-  Venue(
-      id = 1,
-      name = 'The Musical Hop',
-      genres = ['Jazz', 'Reggae', 'Swing', 'Classical', 'Folk'],
-      address = "1015 Folsom Street",
-      city = "San Francisco",
-      state = "CA",
-      phone = "123-123-1234",
-      website = "https://www.themusicalhop.com",
-      image_link = "https://images.unsplash.com/photo-1543900694-133f37abaaa5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=400&q=60",
-      seeking_talent = True,
-      seeking_description = "We are on the lookout for a local artist to play every two weeks. Please call us.",
-      facebook_link = "https://www.facebook.com/TheMusicalHop",
-  ),
-  Venue(
-      id = 2,
-      name = "The Dueling Pianos Bar",
-      genres = ["Classical", "R&B", "Hip-Hop"],
-      address = "335 Delancey Street",
-      city = "New York",
-      state = "NY",
-      phone = "914-003-1132",
-      website = "https://www.theduelingpianos.com",
-      facebook_link = "https://www.facebook.com/theduelingpianos",
-      seeking_talent = False,
-      image_link = "https://images.unsplash.com/photo-1497032205916-ac775f0649ae?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=750&q=80",
-  ),
-  Venue(
-      id = 3,
-      name = "Park Square Live Music & Coffee",
-      genres = ["Rock n Roll", "Jazz", "Classical", "Folk"],
-      address = "34 Whiskey Moore Ave",
-      city = "San Francisco",
-      state = "CA",
-      phone = "415-000-1234",
-      website = "https://www.parksquarelivemusicandcoffee.com",
-      facebook_link = "https://www.facebook.com/ParkSquareLiveMusicAndCoffee",
-      seeking_talent = False,
-      image_link = "https://images.unsplash.com/photo-1485686531765-ba63b07845a7?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=747&q=80",
-  )
-]
-
-shows_to_add = [
-   Show(
-    start_time = datetime.strptime("2019-05-21T21:30:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"),
-    venue_id = 1,
-    artist_id = 4
-   ),
-   Show(
-    start_time = datetime.strptime("2019-06-15T23:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"),
-    venue_id = 3,
-    artist_id = 5
-   ),
-   Show(
-    start_time = datetime.strptime("2035-04-01T20:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"),
-    venue_id = 3,
-    artist_id = 6
-   ),
-   Show(
-    start_time = datetime.strptime("2035-04-08T20:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"),
-    venue_id = 3,
-    artist_id = 6
-   ),
-   Show(
-    start_time = datetime.strptime("2035-04-15T20:00:00.000Z", "%Y-%m-%dT%H:%M:%S.%fZ"),
-    venue_id = 3,
-    artist_id = 6
-   )
-]
-
-artists_to_add = [
-   Artist(
-      id = 4,
-      name = "Guns N Petals",
-       genres = ["Rock n Roll"],
-       city = "San Francisco",
-    state = "CA",
-    phone = "326-123-5000",
-    website = "https://www.gunsnpetalsband.com",
-    facebook_link = "https://www.facebook.com/GunsNPetals",
-    seeking_venue = True,
-    seeking_description = "Looking for shows to perform at in the San Francisco Bay Area!",
-    image_link = "https://images.unsplash.com/photo-1549213783-8284d0336c4f?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=300&q=80",
-   ),
-   Artist(
-      id = 5,
-      name = "Matt Quevedo",
-    genres = ["Jazz"],
-    city = "New York",
-    state = "NY",
-    phone = "300-400-5000",
-    facebook_link = "https://www.facebook.com/mattquevedo923251523",
-    seeking_venue = False,
-    image_link = "https://images.unsplash.com/photo-1495223153807-b916f75de8c5?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=334&q=80",
-   ),
-   Artist(
-      id = 6,
-      name = "The Wild Sax Band",
-    genres = ["Jazz", "Classical"],
-    city = "San Francisco",
-    state = "CA",
-    phone = "432-325-5432",
-    seeking_venue = False,
-    image_link = "https://images.unsplash.com/photo-1558369981-f9ca78462e61?ixlib=rb-1.2.1&ixid=eyJhcHBfaWQiOjEyMDd9&auto=format&fit=crop&w=794&q=80",
-   )
-]
-
-with app.app_context():
-    if not db.session.query(Venue).filter_by(id=1).first():
-        db.session.add_all(venues_to_add)
-        db.session.add_all(artists_to_add)
-        db.session.add_all(shows_to_add)
-        db.session.commit()
     
 #----------------------------------------------------------------------------#
 # Filters.
@@ -266,7 +90,8 @@ def venues():
     cities_states = list(set([(venue.city, venue.state) for venue in venues]))
     upcoming_shows = db.session.query(Show
                                  ).join(Show.venue
-                                       ).filter(Show.start_time>=time_now,
+                                       ).filter(
+                                            Show.start_time>=time_now,
                                                ).order_by(Show.start_time
                                                          ).all()
     data = [{
@@ -303,7 +128,9 @@ def search_venues():
               "name": result.name,
               "num_upcoming_shows": len(db.session.query(Show, Venue
                                      ).join(Show.venue
-                                           ).filter(Show.start_time<time_now,
+                                           ).filter(
+                                                Show.venue_id==result.id,
+                                                Show.start_time>time_now,
                                                    ).order_by(Show.start_time
                                                              ).all())
           } for result in results]
@@ -396,6 +223,10 @@ def show_venue(venue_id):
     venue = db.session.query(Venue, 
                           ).filter(Venue.id==venue_id
                                   ).first()
+    # handle non-existant venue_ids
+    if not venue:
+        return render_template('errors/404.html'), 404
+    
     past_shows = db.session.query(Show, Artist
                                  ).join(Show.artist
                                        ).filter(Show.start_time<time_now,
@@ -458,38 +289,46 @@ def create_venue_form():
 @app.route('/venues/create', methods=['POST'])
 def create_venue_submission():
   # DONE: insert form data as a new Venue record in the db, instead
+    form = VenueForm(request.form)
+    if not form.validate():
+        for field, errors in form.errors.items():
+            for error in errors:
+                flash(f'{field}: {error}')
+        return render_template('forms/new_venue.html', form=form)
     new_venue = Venue(
-        name = request.form['name'],
-        genres = request.form.getlist('genres'),
-        address = request.form['address'],
-        city = request.form['city'],
-        state = request.form['state'],
-        phone = request.form['phone'],
-        website = request.form['website_link'],
-        facebook_link = request.form['facebook_link'],
-        seeking_talent = request.form.get('seeking_talent') is not None,
-        seeking_description = request.form['seeking_description'],
-        image_link = request.form['image_link'],
+        name = form.name.data,
+        genres = form.genres.data,
+        address = form.address.data,
+        city = form.city.data,
+        state = form.state.data,
+        phone = form.phone.data,
+        website = form.website_link.data,
+        facebook_link = form.facebook_link.data,
+        seeking_talent = form.seeking_talent.data,
+        seeking_description = form.seeking_description.data,
+        image_link = form.image_link.data,
     )
-  # DONE: modify data to be the data object returned from db insertion
+    # DONE: modify data to be the data object returned from db insertion
     db.session.add(new_venue)
-  # on successful db insert, flash success
-  # DONE: on unsuccessful db insert, flash an error instead.
-  # e.g., flash('An error occurred. Venue ' + data.name + ' could not be listed.')
+    # on successful db insert, flash success
+    # DONE: on unsuccessful db insert, flash an error instead.
+    # e.g., flash('An error occurred. Venue ' + data.name + ' could not be listed.')
     error = False
     try:
-        db.session.commit()
+        db.session.commit()        
     except Exception as e:
         db.session.rollback()
         db.session.flush()
         print(e)
-        error = True
+        error = True        
     if not error:
         flash('Venue ' + request.form['name'] + ' was successfully listed!')
+        return render_template('pages/home.html')   
     else:
         flash('Venue ' + request.form['name'] + ' could not be added. Please try again.')
-  # see: http://flask.pocoo.org/docs/1.0/patterns/flashing/
-    return render_template('pages/home.html')
+        return render_template('forms/new_venue.html', form=form)
+    # see: http://flask.pocoo.org/docs/1.0/patterns/flashing/
+    
 
 @app.route('/venues/<venue_id>', methods=['DELETE'])
 def delete_venue(venue_id):
@@ -518,7 +357,7 @@ def delete_venue(venue_id):
 #  ----------------------------------------------------------------
 @app.route('/artists')
 def artists():
-  # DONE: replace with real data returned from querying the database
+  # TODO: replace with real data returned from querying the database
 #   data=[{
 #     "id": 4,
 #     "name": "Guns N Petals",
@@ -559,7 +398,9 @@ def search_artists():
               "name": result.name,
               "num_upcoming_shows": len(db.session.query(Show, Artist
                                      ).join(Show.artist
-                                           ).filter(Show.start_time<time_now,
+                                           ).filter(
+                                                Show.artist_id==result.id,
+                                                Show.start_time>time_now,
                                                    ).order_by(Show.start_time
                                                              ).all())
           } for result in results]
@@ -646,6 +487,11 @@ def show_artist(artist_id):
     artist = db.session.query(Artist, 
                           ).filter(Artist.id==artist_id
                                   ).first()
+    
+    # handle non-existant artist_ids
+    if not artist:
+        return render_template('errors/404.html'), 404
+    
     past_shows = db.session.query(Show, Venue
                                  ).join(Show.venue
                                        ).filter(Show.start_time<time_now,
@@ -665,9 +511,11 @@ def show_artist(artist_id):
         "city": artist.city,
         "state": artist.state,
         "phone": artist.phone,
+        "website": artist.website,
         "seeking_venue": artist.seeking_venue,
         "seeking_description": artist.seeking_description,
         "image_link": artist.image_link,
+        "facebook_link": artist.facebook_link,
         "past_shows": [
             {
                 "venue_id": venue.id,
@@ -848,6 +696,12 @@ def create_artist_submission():
   # called upon submitting the new artist listing form
   # DONE: insert form data as a new Venue record in the db, instead
   # DONE: modify data to be the data object returned from db insertion
+    form = ArtistForm(request.form)
+    if not form.validate():
+        for field, errors in form.errors.items():
+            for error in errors:
+                flash(f"{field}: {error}")
+        return render_template('forms/new_artist.html', form=form)
     new_artist = Artist(
         name = request.form['name'],
         genres = request.form.getlist('genres'),
@@ -859,10 +713,10 @@ def create_artist_submission():
         seeking_venue = request.form.get('seeking_venue') is not None,
         seeking_description = request.form['seeking_description'],
         image_link = request.form['image_link'],
-   )
+    )
     db.session.add(new_artist)
-  # on successful db insert, flash success
-  # DONE: on unsuccessful db insert, flash an error instead.
+    # on successful db insert, flash success
+    # DONE: on unsuccessful db insert, flash an error instead.
     try:
         error=False
         db.session.commit()
@@ -873,10 +727,11 @@ def create_artist_submission():
         error = True
     if not error:
         flash('Artist ' + request.form['name'] + ' was successfully listed!')
+        return render_template('pages/home.html')
     else:
         flash('Artist ' + request.form['name'] + ' could not be added. Please try again.')
+        return render_template('forms/new_artist.html', form=form)
   # e.g., flash('An error occurred. Artist ' + data.name + ' could not be listed.')
-    return render_template('pages/home.html')
 
 
 #  Shows
@@ -944,7 +799,7 @@ def create_shows():
 @app.route('/shows/create', methods=['POST'])
 def create_show_submission():
   # called to create new shows in the db, upon submitting new show listing form
-  # DONE: insert form data as a new Show record in the db, instead
+  # TODO: insert form data as a new Show record in the db, instead
     new_show = Show(
         venue_id = request.form['venue_id'],
         artist_id = request.form['artist_id'],
@@ -952,7 +807,7 @@ def create_show_submission():
     )
     db.session.add(new_show)
   # on successful db insert, flash success
-  # DONE: on unsuccessful db insert, flash an error instead.
+  # TODO: on unsuccessful db insert, flash an error instead.
     try:
         error=False
         db.session.commit()
