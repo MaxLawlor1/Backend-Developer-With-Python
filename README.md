@@ -1,75 +1,33 @@
-# Backend-Developer-With-Python
+# Backend Developer with Python
 
-Code, notes, and exercises for my work in the [Backend Developer with Python Nanodegree](https://www.udacity.com/).
+This repository contains my completed exercises and project submissions from Udacity's **Backend Developer with Python Nanodegree**. Much of the application and project structure comes from Udacity starter code, which I completed and modified across the courses.
 
-## Overview
+## Repository Contents
 
-This repository is used to organize the code I write while working through Udacity's Backend Developer with Python Nanodegree.
+### SQL and Data Modeling for the Web with Python
 
-It may include:
-- practice exercises
-- lesson demos
-- database experiments
-- API development work
-- authentication and authorization practice
-- project preparation materials
+The `SQL and data modelling for the web with Python` directory contains SQLAlchemy and database exercises, including Jupyter notebooks for interacting with databases and a small Flask todo application.
 
-## Udacity Program
+It also includes the final project submission for **Fyyur**, a venue, artist, and show booking application built with Flask, SQLAlchemy, PostgreSQL, and Flask-Migrate. The application implements venue and artist listing, search, create, edit, and delete flows, and separates past and upcoming shows.
 
-Program: [Backend Developer with Python Nanodegree](https://www.udacity.com/)
+### API Development and Documentation
 
-My classroom link: [Add your Udacity classroom or dashboard link here]
+The `Endpoints and Payloads` directory contains the **Trivia API** project submission. It includes a Flask and SQLAlchemy backend, a paginated question and category API, question creation and deletion, text search, category filtering, and randomized quiz generation. The project also includes API tests and starter/backend documentation.
 
-## Course Contents
+### Identity and Access Management
 
-### Course 1: Welcome to the Program!
-- Welcome to the Backend Developer With Python Nanodegree Program
-- Getting Help
+The `Identity Access Management` directory contains authentication and authorization exercises plus the **Coffee Shop Full Stack** project submission.
 
-### Course 2: SQL and Data Modeling for the Web with Python
-- Instructor Interview
-- Course Introduction
-- Interacting with Databases
-- SQLAlchemy Basics
-- SQLAlchemy ORM in Depth
-- Migrations
-- Build a CRUD App with SQLAlchemy - Part 1
-- Build a CRUD App with SQLAlchemy ORM - Part 2
-- Project: Fyyur Artist Booking Site
+The project includes:
 
-### Course 3: API Development and Documentation
-- Introduction to APIs
-- HTTP and Flask Basics
-- Endpoints and Payloads
-- API Testing
-- API Documentation
-- Project: Trivia API
+- A Flask backend with SQLAlchemy models and protected API endpoints
+- An Ionic/Angular frontend for viewing and managing the drink menu
+- Auth0-based authentication and role-aware authorization for public users, baristas, and managers
+- A Postman collection for API testing
+- Separate starter code and completed project directories
 
-### Course 4: Identity Access Management
-- Foundation
-- Identity and Authentication
-- Passwords
-- Access and Authorization
-- Thinking Adversarially
-- Project: Coffee Shop Full Stack
+It also contains an introductory Flask authentication exercise and a Jupyter notebook on rainbow tables.
 
-### Course 5: Congratulations!
-- Congratulations!
+## Technologies
 
-## Repository Structure
-
-```text
-[repo-name]/
-├── notes/
-│   ├── [course-or-topic-name].md
-│   └── [course-or-topic-name].md
-├── exercises/
-│   ├── [lesson-or-exercise-name]/
-│   └── [lesson-or-exercise-name]/
-├── projects/
-│   ├── fyyur/
-│   ├── trivia-api/
-│   └── coffee-shop/
-├── experiments/
-│   └── [database-or-api-practice-files]
-└── README.md
+The repository uses Python, Flask, SQLAlchemy, PostgreSQL, Flask-Migrate, Flask-CORS, JWT/Auth0 authentication, Jupyter Notebook, JavaScript/TypeScript, Angular/Ionic, HTML, SCSS, and React-era frontend tooling from the Udacity projects.
