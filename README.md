@@ -24,10 +24,10 @@ The project includes:
 - An Ionic/Angular frontend for viewing and managing the drink menu
 - Auth0-based authentication and role-aware authorization for public users, baristas, and managers
 - A Postman collection for API testing
-- Separate starter code and completed project directories
+- Starter code alongside the completed project submission
 
 It also contains an introductory Flask authentication exercise and a Jupyter notebook on rainbow tables.
 
 ## Technologies
 
-The repository uses Python, Flask, SQLAlchemy, PostgreSQL, Flask-Migrate, Flask-CORS, JWT/Auth0 authentication, Jupyter Notebook, JavaScript/TypeScript, Angular/Ionic, HTML, SCSS, and React-era frontend tooling from the Udacity projects.
+The repository uses Python, Flask, SQLAlchemy, PostgreSQL, Flask-Migrate, Flask-CORS, JWT/Auth0 authentication, Jupyter Notebook, JavaScript/TypeScript, Angular/Ionic, HTML, and SCSS.
