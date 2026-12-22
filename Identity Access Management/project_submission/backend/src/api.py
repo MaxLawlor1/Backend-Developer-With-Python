@@ -61,7 +61,7 @@ def get_drinks_detail(payload):
 
 
 '''
-@TODO implement endpoint
+@DONE implement endpoint
     POST /drinks
         it should create a new row in the drinks table
         it should require the 'post:drinks' permission
@@ -112,9 +112,11 @@ def patch_drink(payload, id):
         body = request.get_json()
         
         drink_to_patch = Drink.query.filter(Drink.id==id).first()
-        
-        drink_to_patch.title = body.get('title', None)
-        drink_to_patch.recipe = str(json.dumps(body.get('recipe')))
+
+        if 'title' in body:
+            drink_to_patch.title = body['title']
+        if 'recipe' in body:
+            drink_to_patch.recipe = json.dumps(body['recipe'])
 
         drink_to_patch.update()
 
@@ -139,16 +141,16 @@ def patch_drink(payload, id):
 @app.route('/drinks/<id>', methods=['DELETE'])
 @requires_auth('delete:drinks')
 def delete_drink(payload, id):
-    drink_to_delete = Drink.query.filter(Drink.id==id).first()
+    drink_to_delete = Drink.query.filter(Drink.id==int(id)).first()
     if not drink_to_delete:
         abort(404)
 
     try:
-        drink_to_delete = Drink.query.filter(Drink.id==id).delete()
+        drink_to_delete.delete()
 
         return jsonify({
             'success': True,
-            'delete': id
+            'delete': int(id)
         })
     except:
         abort(422)
@@ -160,13 +162,13 @@ Example error handling for unprocessable entity
 '''
 
 
-@app.errorhandler(422)
-def unprocessable(error):
-    return jsonify({
-        "success": False,
-        "error": 422,
-        "message": "unprocessable"
-    }), 422
+# @app.errorhandler(422)
+# def unprocessable(error):
+#     return jsonify({
+#         "success": False,
+#         "error": 422,
+#         "message": "unprocessable"
+#     }), 422
 
 
 '''
@@ -196,17 +198,18 @@ def not_founnd(error):
 @DONE implement error handler for AuthError
     error handler should conform to general task above
 '''
-@app.errorhandler(401)
+@app.errorhandler(AuthError)
 def auth_error(error):
     return (jsonify({
                 "success": False,
-                "error": 401,
-                "message": "requires auth"
-            }), 401)
+                "error": error.status_code,
+                "message": error.error['description']
+            }), error.status_code)
 
 @app.errorhandler(422)
 def unprocessable(error):
         return (jsonify({
                 "success": False, 
-                "error": 422, "message": "unprocessable", 
+                "error": 422, 
+                "message": "unprocessable", 
             }), 422)
